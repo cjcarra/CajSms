@@ -29,15 +29,15 @@ class BackupSettingsManager(private val context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_IS_SERVICE_ENABLED, value).apply()
 
     var userId: String
-        get() = prefs.getString(KEY_USER_ID, "default_user_123") ?: "default_user_123"
+        get() = prefs.getString(KEY_USER_ID, "") ?: ""
         set(value) = prefs.edit().putString(KEY_USER_ID, value).apply()
 
     var userEmail: String
-        get() = prefs.getString(KEY_USER_EMAIL, "demo.user@gmail.com") ?: "demo.user@gmail.com"
+        get() = prefs.getString(KEY_USER_EMAIL, "") ?: ""
         set(value) = prefs.edit().putString(KEY_USER_EMAIL, value).apply()
 
     var userName: String
-        get() = prefs.getString(KEY_USER_NAME, "Demo User") ?: "Demo User"
+        get() = prefs.getString(KEY_USER_NAME, "") ?: ""
         set(value) = prefs.edit().putString(KEY_USER_NAME, value).apply()
 
     var deviceName: String

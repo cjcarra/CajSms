@@ -16,11 +16,11 @@ data class UserProfile(
 class UserSession(context: Context) {
     private val settingsManager = BackupSettingsManager(context)
     
-    private val _isLoggedIn = MutableStateFlow(settingsManager.userId != "default_user_123")
+    private val _isLoggedIn = MutableStateFlow(settingsManager.userId.isNotEmpty())
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
     private val _userProfile = MutableStateFlow<UserProfile?>(
-        if (_isLoggedIn.value) {
+        if (settingsManager.userId.isNotEmpty()) {
             UserProfile(
                 id = settingsManager.userId,
                 email = settingsManager.userEmail,

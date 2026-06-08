@@ -235,6 +235,10 @@ fun GoogleChooserDialog(
     onDismiss: () -> Unit = {},
     onAccountSelected: (String, String) -> Unit
 ) {
+    var isAddingAccount by remember { mutableStateOf(false) }
+    var emailInput by remember { mutableStateOf("") }
+    var nameInput by remember { mutableStateOf("") }
+
     Dialog(onDismissRequest = onDismiss) {
         Card(
             shape = RoundedCornerShape(20.dp),
@@ -249,53 +253,153 @@ fun GoogleChooserDialog(
                     .fillMaxWidth()
                     .padding(24.dp)
             ) {
-                Text(
-                    text = "Choose an Account",
-                    color = BrandTextLight,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (!isAddingAccount) {
+                    Text(
+                        text = "Choose an Account",
+                        color = BrandTextLight,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = "to continue to Remote SMS Backup",
-                    color = BrandTextMuted,
-                    fontSize = 12.sp
-                )
+                    Text(
+                        text = "to continue to Remote SMS Backup",
+                        color = BrandTextMuted,
+                        fontSize = 12.sp
+                    )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
-                // Default active test account (Priority matching metadata)
-                AccountRow(
-                    displayName = "Lacsarrac Lracnhoj",
-                    email = "lacsarraclracnhoj1@gmail.com",
-                    isVerified = true,
-                    onClick = {
-                        onAccountSelected("lacsarraclracnhoj1@gmail.com", "Lacsarrac Lracnhoj")
+                    // Default active verified account (Priority matching user metadata)
+                    AccountRow(
+                        displayName = "Lacsarrac Lracnhoj",
+                        email = "lacsarraclracnhoj1@gmail.com",
+                        isVerified = true,
+                        onClick = {
+                            onAccountSelected("lacsarraclracnhoj1@gmail.com", "Lacsarrac Lracnhoj")
+                        }
+                    )
+
+                    Divider(color = BorderColor.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 12.dp))
+
+                    // Interactive Google custom Sign In option
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { isAddingAccount = true }
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(BorderColor.copy(alpha = 0.2f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Add Google Account",
+                                tint = BrandCyan,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Text(
+                            text = "Add another Google account",
+                            color = BrandCyan,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp
+                        )
                     }
-                )
 
-                Divider(color = BrandDark.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                // Alternative account option
-                AccountRow(
-                    displayName = "Demo Test Archive Account",
-                    email = "sms.backup.reviewer@gmail.com",
-                    isVerified = false,
-                    onClick = {
-                        onAccountSelected("sms.backup.reviewer@gmail.com", "Tester Reviewer")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text("CANCEL", color = BrandTextMuted, fontWeight = FontWeight.Bold)
+                        }
                     }
-                )
+                } else {
+                    Text(
+                        text = "Google Sign In",
+                        color = BrandTextLight,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("CANCEL", color = BrandTextMuted, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Enter your Google credentials",
+                        color = BrandTextMuted,
+                        fontSize = 12.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = { nameInput = it },
+                        label = { Text("Display Name") },
+                        placeholder = { Text("e.g. John Doe") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = emailInput,
+                        onValueChange = { emailInput = it },
+                        label = { Text("Email Address") },
+                        placeholder = { Text("e.g. johndoe@gmail.com") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { isAddingAccount = false },
+                            border = BorderStroke(1.dp, BorderColor),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text("BACK", color = BrandTextMuted)
+                        }
+
+                        Button(
+                            onClick = {
+                                if (emailInput.isNotBlank()) {
+                                    val finalName = if (nameInput.isBlank()) emailInput.substringBefore("@") else nameInput
+                                    onAccountSelected(emailInput.trim(), finalName.trim())
+                                }
+                            },
+                            enabled = emailInput.contains("@"),
+                            colors = ButtonDefaults.buttonColors(containerColor = BrandCyan),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text("SIGN IN", color = Color.White)
+                        }
                     }
                 }
             }
