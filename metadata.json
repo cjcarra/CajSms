@@ -1,0 +1,6 @@
+{
+  "name": "Remote SMS Backup",
+  "description": "Securely back up, encrypt, and archive incoming SMS messages to an online database to read them remotely from secondary devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
